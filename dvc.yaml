@@ -1,17 +1,36 @@
-stages:
+﻿stages:
   prepare:
     cmd: python src/prepare.py
     deps:
-    - data/raw/telco.csv
-    - src/prepare.py
+      - data/raw/house_rent.csv
+      - src/prepare.py
     params:
-    - random_state
-    - test_size
+      - test_size
+      - random_state
+      - sample_size
     outs:
-    - data/processed
+      - data/processed
+
   train:
     cmd: python src/train.py
     deps:
-    - data/processed/test.csv
-    - data/processed/train.csv
-    - src/train.py
+      - data/processed/train.csv
+      - data/processed/test.csv
+      - src/train.py
+    params:
+      - n_estimators
+      - max_depth
+      - min_samples_leaf
+      - random_state
+    outs:
+      - artifacts/model.pkl
+
+  evaluate:
+    cmd: python src/evaluate.py
+    deps:
+      - data/processed/test.csv
+      - artifacts/model.pkl
+      - src/evaluate.py
+    metrics:
+      - artifacts/metrics.json:
+          cache: false

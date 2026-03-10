@@ -3,36 +3,68 @@ stages:
   prepare:
     cmd: python src/prepare.py
     deps:
-    - path: data/raw/telco.csv
+    - path: data/raw/house_rent.csv
       hash: md5
-      md5: 0f9de68e012bd3aed5fa7cdc9fc421af
-      size: 977501
+      md5: 04a2335c7d615996b6e266dcbe991501
+      size: 1303141128
     - path: src/prepare.py
       hash: md5
-      md5: e96e2c5c1b8b4b1136bbcc320f76f27b
-      size: 1209
+      md5: 16b5d18e77c863cfe8ec95a9b5b3f0d3
+      size: 1876
     params:
       params.yaml:
         random_state: 42
+        sample_size: 200000
         test_size: 0.2
     outs:
     - path: data/processed
       hash: md5
-      md5: 2d0e2ed3e944e7da8bad352178f83430.dir
-      size: 894643
+      md5: ef5708d1ad0b0f1514c0044c4c35d4f2.dir
+      size: 17509141
       nfiles: 2
   train:
     cmd: python src/train.py
     deps:
     - path: data/processed/test.csv
       hash: md5
-      md5: c0449122bb854fbe1ecdffe342f3cbbc
-      size: 179303
+      md5: da69eebafa7f1d8f57d81a9384e3b9d5
+      size: 3502033
     - path: data/processed/train.csv
       hash: md5
-      md5: 07553d612f5cbcb9fc80368a1d5513a2
-      size: 715340
+      md5: fa0f11cf1ab2bfcb493e4436666173e2
+      size: 14007108
     - path: src/train.py
       hash: md5
-      md5: e232f3c693ba20bbf59f7ddf35d6bc7b
-      size: 4293
+      md5: 0d87a74ce8ae5090638d102228979a91
+      size: 5889
+    params:
+      params.yaml:
+        max_depth: 10
+        min_samples_leaf: 4
+        n_estimators: 300
+        random_state: 42
+    outs:
+    - path: artifacts/model.pkl
+      hash: md5
+      md5: 7731ac6c48fea3d5dec3f5d3452ef00f
+      size: 34333754
+  evaluate:
+    cmd: python src/evaluate.py
+    deps:
+    - path: artifacts/model.pkl
+      hash: md5
+      md5: 7731ac6c48fea3d5dec3f5d3452ef00f
+      size: 34333754
+    - path: data/processed/test.csv
+      hash: md5
+      md5: da69eebafa7f1d8f57d81a9384e3b9d5
+      size: 3502033
+    - path: src/evaluate.py
+      hash: md5
+      md5: a8a1351023f0aeb76143beaa9b58bac6
+      size: 1063
+    outs:
+    - path: artifacts/metrics.json
+      hash: md5
+      md5: 79c3e0d1ff8ec20a7fa819c681d75a09
+      size: 101

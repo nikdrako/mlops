@@ -1,25 +1,39 @@
-import argparse
+﻿import json
+import pickle
+from pathlib import Path
+
 import pandas as pd
-from sklearn.metrics import accuracy_score, f1_score
+import numpy as np
+from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
 
 
 def main():
+    test_df = pd.read_csv("data/processed/test.csv")
 
-    ap = argparse.ArgumentParser()
+    target = "Rent"
+    y_test = test_df[target]
+    X_test = test_df.drop(columns=[target])
 
-    ap.add_argument("--y-true", type=str, required=True)
-    ap.add_argument("--y-pred", type=str, required=True)
+    with open("artifacts/model.pkl", "rb") as f:
+        pipe = pickle.load(f)
 
-    args = ap.parse_args()
+    y_pred = pipe.predict(X_test)
 
-    y_true = pd.read_csv(args.y_true)
-    y_pred = pd.read_csv(args.y_pred)
+    metrics = {
+        "test_mae": round(float(mean_absolute_error(y_test, y_pred)), 4),
+        "test_rmse": round(float(np.sqrt(mean_squared_error(y_test, y_pred))), 4),
+        "test_r2": round(float(r2_score(y_test, y_pred)), 4),
+        "test_rows": len(y_test),
+    }
 
-    acc = accuracy_score(y_true, y_pred)
-    f1 = f1_score(y_true, y_pred)
+    Path("artifacts").mkdir(parents=True, exist_ok=True)
+    with open("artifacts/metrics.json", "w") as f:
+        json.dump(metrics, f, indent=2)
 
-    print("Accuracy:", acc)
-    print("F1:", f1)
+    print("Evaluation metrics:")
+    for k, v in metrics.items():
+        print(f"  {k}: {v}")
+    print("Metrics saved to artifacts/metrics.json")
 
 
 if __name__ == "__main__":
