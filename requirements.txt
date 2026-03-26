@@ -7,3 +7,7 @@ mlflow
 jupyter
 dvc
 pyyaml
+pytest
+flake8
+black
+joblib

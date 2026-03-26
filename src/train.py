@@ -6,6 +6,7 @@ import yaml
 import pandas as pd
 import numpy as np
 import matplotlib
+
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
@@ -25,19 +26,13 @@ def load_data(path: Path):
 
 
 def build_pipeline(cat_cols, num_cols, n_estimators, max_depth, min_samples_leaf, random_state):
-    num_pipe = Pipeline([
-        ("imputer", SimpleImputer(strategy="median"))
-    ])
+    num_pipe = Pipeline([("imputer", SimpleImputer(strategy="median"))])
 
-    cat_pipe = Pipeline([
-        ("imputer", SimpleImputer(strategy="most_frequent")),
-        ("encoder", OneHotEncoder(handle_unknown="ignore"))
-    ])
+    cat_pipe = Pipeline(
+        [("imputer", SimpleImputer(strategy="most_frequent")), ("encoder", OneHotEncoder(handle_unknown="ignore"))]
+    )
 
-    preprocessor = ColumnTransformer([
-        ("num", num_pipe, num_cols),
-        ("cat", cat_pipe, cat_cols)
-    ])
+    preprocessor = ColumnTransformer([("num", num_pipe, num_cols), ("cat", cat_pipe, cat_cols)])
 
     model = RandomForestRegressor(
         n_estimators=n_estimators,
@@ -47,10 +42,7 @@ def build_pipeline(cat_cols, num_cols, n_estimators, max_depth, min_samples_leaf
         n_jobs=-1,
     )
 
-    return Pipeline([
-        ("preprocess", preprocessor),
-        ("model", model)
-    ])
+    return Pipeline([("preprocess", preprocessor), ("model", model)])
 
 
 def save_predictions_plot(y_true, y_pred, output_path: Path):
@@ -118,9 +110,12 @@ def main():
     num_cols = [c for c in X_train.columns if c not in cat_cols]
 
     pipe = build_pipeline(
-        cat_cols, num_cols,
-        n_estimators, max_depth,
-        min_samples_leaf, random_state,
+        cat_cols,
+        num_cols,
+        n_estimators,
+        max_depth,
+        min_samples_leaf,
+        random_state,
     )
 
     db_path = Path(__file__).resolve().parent.parent / "mlflow.db"
@@ -136,13 +131,15 @@ def main():
         mlflow.set_tag("dataset_version", "house_rent_v1")
         mlflow.set_tag("task", "regression")
 
-        mlflow.log_params({
-            "model": "RandomForestRegressor",
-            "n_estimators": n_estimators,
-            "max_depth": max_depth,
-            "min_samples_leaf": min_samples_leaf,
-            "random_state": random_state,
-        })
+        mlflow.log_params(
+            {
+                "model": "RandomForestRegressor",
+                "n_estimators": n_estimators,
+                "max_depth": max_depth,
+                "min_samples_leaf": min_samples_leaf,
+                "random_state": random_state,
+            }
+        )
 
         pipe.fit(X_train, y_train)
 
