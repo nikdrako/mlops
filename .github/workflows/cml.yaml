@@ -50,15 +50,23 @@ jobs:
           pip install -r requirements.txt
 
       - name: Pull data (DVC)
+        id: dvc_pull
         run: |
           dvc pull
         env:
           AZURE_STORAGE_CONNECTION_STRING: ${{ secrets.AZURE_STORAGE_CONNECTION_STRING }}
         continue-on-error: true
 
-      - name: Run pipeline (DVC repro)
+      - name: Generate synthetic data (CI fallback)
+        if: steps.dvc_pull.outcome == 'failure' || hashFiles('data/raw/house_rent.csv') == ''
         run: |
-          dvc repro
+          python scripts/generate_ci_data.py
+
+      - name: Run pipeline
+        run: |
+          python src/prepare.py
+          python src/train.py
+          python src/evaluate.py
 
       - name: Pre-train tests (data validation)
         run: |
